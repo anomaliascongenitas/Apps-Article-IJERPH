@@ -1,27 +1,16 @@
-############# Aba UFs #############
+############# Aba Mapa UFs #############
 
 aba_mapa_uf = tabItem(
   "mapa_uf",
   fluidPage(
     fluidRow(
-      tags$img(src = "logo_projeto_anomalias_git.png", height = 107 * 0.75),
-      tags$img(
-        src = "logo_parceiros_projeto.png",
-        height = 107 * 0.75,
-        width = 1275 * .75
+      column(
+        width = 12,
+        tags$img(
+          src = "todos_logos_projeto.png",
+          style = "width: 100%; height: auto; display: block;"
+        )
       )
-    ),
-    fluidRow(
-      tags$img(src = "ufrgs_logo.png", height = 107 * 0.75),
-      tags$img(src = "logos_hcpa_ibc.png", height = 107 *
-                 0.75),
-      tags$img(src = "logo_ime.png", height = 107 *
-                 0.75), 
-      tags$img(src = "pos_estatistica_logo.png", height = 107 *
-                 0.75),
-      tags$img(src = "ppg_genetica.png",  height = 107 *
-                 0.75)
-  
     ),
     br(),
     fluidRow(
@@ -29,7 +18,7 @@ aba_mapa_uf = tabItem(
                style =  "color: #b30000; font-weight: bold; font-size: 18px; margin-left: 15px;")
     ),
     titlePanel(
-      "Mapa e gráficos das Anomalias Congêntitas (ACs) das unidades federativas do Brasil"
+      "Mapa e Gráficos das Anomalias Congêntitas das Unidades Federativas"
     ),
 
     
@@ -46,7 +35,6 @@ aba_mapa_uf = tabItem(
         ),
         
         h3("Escolha o(s) ano(s) a ser(em) considerado(s):"),
-        br(),
         selectizeInput(
           "mapa_uf_ano",
           label = NULL,
@@ -54,9 +42,7 @@ aba_mapa_uf = tabItem(
           selected = max(anos),
           multiple = TRUE
         ),
-        br(),
         h3("Selecione a variável de interesse:"),
-        br(),
         radioButtons(label = NULL,
                      "mapa_uf_variavel",
                      selected = 3,
@@ -70,51 +56,6 @@ aba_mapa_uf = tabItem(
         width = 12
       )
     ),
-    
-    
-    
-    
-    
-    # fluidRow(
-    #   box(
-    #     title = "Selecione a variável de interesse:",
-    #     radioButtons(label = NULL,
-    #                  "mapa_uf_variavel",
-    #                  selected = 3,
-    #                  choiceNames = variavel_opcoes,
-    #                  choiceValues = 1:3
-    #     ),
-    #     background = "blue",
-    #     width = 12
-    #   )
-    # ),
-    # fluidRow(
-    #   box(
-    #     title = "Selecione o(s) grupo(s) de CID(s):",
-    #     checkboxGroupInput(label = NULL,
-    #       "mapa_uf_cid",
-    #       selected = 1,
-    #       choiceNames = cids_values2,
-    #       choiceValues = 1:9
-    #     ),
-    #     background = "blue",
-    #     width = 12
-    #   )
-    # ),
-    # fluidRow(box(
-    #   title = "Escolha o(s) ano(s) a ser(em) considerado(s):",
-    #   selectizeInput(
-    #     "mapa_uf_ano",
-    #     label = NULL,
-    #     choices = anos[order(anos,decreasing = T)],
-    #     selected = max(anos),
-    #     multiple = TRUE
-    #   ),
-    #   background = "blue",
-    #   width = 12
-    # )),
-    
-    
     
     fluidRow(
       valueBoxOutput("box_populacao_uf", width = 4),
@@ -174,15 +115,6 @@ aba_mapa_uf = tabItem(
         collapsible = TRUE
       )
     ), 
-    # fluidRow(
-    #   box(
-    #     title = "Gráfico de Área do Número de nascidos vivos com anomalia congênita por grupo de CID considerando os grupos de CIDs e macrorregiões de saúde selecionados",
-    #     background = "blue",
-    #     plotlyOutput("plot_area_chart_cid"),
-    #     width = 12,
-    #     collapsible = TRUE
-    #   )
-    # ), 
     fluidRow(
       column(
         width = 12,

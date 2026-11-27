@@ -1,28 +1,19 @@
+############# Aba Série UF #############
+
 aba_serie_uf <- tabItem(
   "serie_uf",
   fluidPage(
     fluidRow(
-      tags$img(src = "logo_projeto_anomalias_git.png", height = 107 * 0.75),
-      tags$img(
-        src = "logo_parceiros_projeto.png",
-        height = 107 * 0.75,
-        width = 1275 * .75
+      column(
+        width = 12,
+        tags$img(
+          src = "todos_logos_projeto.png",
+          style = "width: 100%; height: auto; display: block;"
+        )
       )
     ),
-    fluidRow(
-      tags$img(src = "ufrgs_logo.png", height = 107 * 0.75),
-      tags$img(src = "logos_hcpa_ibc.png", height = 107 *
-                 0.75),
-      tags$img(src = "logo_ime.png", height = 107 *
-                 0.75), 
-      tags$img(src = "pos_estatistica_logo.png", height = 107 *
-                 0.75),
-      tags$img(src = "ppg_genetica.png",  height = 107 *
-                 0.75)
-    ),
     titlePanel(
-      "Série Temporal das prevalências ao nascimento de anomalias congenitas por 10.000
-                       por Unidade Federativa"
+      "Série Temporal das Anomalias Congênitas por Unidade Federativa"
     ),
     fluidRow(
       box(
@@ -35,17 +26,14 @@ aba_serie_uf <- tabItem(
                            choiceNames = cids_values2,
                            choiceValues = 1:9
         ),
-        
-        
         h3("Selecione a variável de interesse:"),
-        br(),
         radioButtons(label = NULL,
                      "serie_uf_variavel",
                      selected = variavel_opcoes2[3],
                      choiceNames = variavel_opcoes,
                      choiceValues = variavel_opcoes2
         ),
-        
+        h3("Digite as unidades federativas de interesse:"),
         selectizeInput("serie_uf",
                        label = "Escolha a(s) UF(s)",
                        choices = op_ufs,
@@ -59,19 +47,6 @@ aba_serie_uf <- tabItem(
     ),
     br(),
     fluidRow(
-      sidebarPanel(
-        #htmlOutput("input_quadradinhos_html_cidade1"),
-        sliderInput(
-          "serie_limite",
-          "Limites do eixo vertical",
-          min = (0),
-          max = limites_prevalencia + 2,
-          value = c(0, limites_prevalencia + 2),
-          step = 1,
-          round = TRUE
-        ),
-        width = 12
-      ),
       mainPanel(
         plotlyOutput("aba_serie_ufs", height = "600px"),
         width = 12

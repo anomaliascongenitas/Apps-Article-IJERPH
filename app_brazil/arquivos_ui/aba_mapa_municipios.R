@@ -1,32 +1,19 @@
-############# Aba Municípios #############
+############# Aba Mapa Municípios #############
 
 aba_mapa_municipios = tabItem(
   "mapa_municipios",
   fluidPage(
     fluidRow(
-      tags$img(src = "logo_projeto_anomalias_git.png", height = 107 * 0.75),
-      tags$img(
-        src = "logo_parceiros_projeto.png",
-        height = 107 * 0.75,
-        width = 1275 * .75
+      column(
+        width = 12,
+        tags$img(
+          src = "todos_logos_projeto.png",
+          style = "width: 100%; height: auto; display: block;"
+        )
       )
     ),
-    fluidRow(
-      tags$img(src = "ufrgs_logo.png", height = 107 * 0.75),
-      tags$img(src = "logos_hcpa_ibc.png", height = 107 *
-                 0.75),
-      tags$img(src = "logo_ime.png", height = 107 *
-                 0.75), 
-      tags$img(src = "pos_estatistica_logo.png", height = 107 *
-                 0.75),
-      tags$img(src = "ppg_genetica.png",  height = 107 *
-                 0.75)
-  
-    
-      
-    ),
     titlePanel(
-      "Mapa e gráficos das Anomalias Congêntitas (ACs) das unidades federativas do Brasil"
+      "Mapa e Gráficos das Anomalias Congêntitas dos Municípios"
     ),
 
     
@@ -43,7 +30,6 @@ aba_mapa_municipios = tabItem(
         ),
         
         h3("Escolha o(s) ano(s) a ser(em) considerado(s):"),
-        br(),
         selectizeInput(
           "mapa_munic_ano",
           label = NULL,
@@ -53,7 +39,6 @@ aba_mapa_municipios = tabItem(
         ),
         
         h3("Selecione a variável de interesse:"),
-        br(),
         radioButtons(label = NULL,
                      "mapa_munic_variavel",
                      selected = 3,
@@ -81,7 +66,7 @@ aba_mapa_municipios = tabItem(
       valueBoxOutput("box_numero_casos_munic", width = 4),
       valueBoxOutput("box_prevalencia_munic", width = 4)
     ),
-    #br(),
+    
     fluidRow(
       box(
         title = "Mapa pela variável de interesse considerando os grupos de CIDs e anos selecionados",
@@ -114,7 +99,7 @@ aba_mapa_municipios = tabItem(
         background = "blue",
         sliderInput(
           "limite_dots_cid_munic",
-          "Limites para aparecer apenas municípios esse limite ou mais de nascimentos em 2021",
+          "Limites para aparecer apenas municípios esse limite ou mais de nascimentos",
           min = 0,
           max = 5000,
           value = c(1000),

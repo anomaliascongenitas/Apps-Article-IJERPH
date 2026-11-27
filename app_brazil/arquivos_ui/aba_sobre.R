@@ -1,25 +1,16 @@
+############# Aba Informações #############
+
 aba_sobre <- tabItem(
   "sobre",
   fluidPage(
     fluidRow(
-      #tags$img(src = "logo_projeto_anomalias_git.png", height = 107 * 0.75),
-      tags$img(
-        src = "logo_parceiros_projeto.png",
-        height = 107 * 0.75,
-        width = 1275 * .75
+      column(
+        width = 12,
+        tags$img(
+          src = "todos_logos_projeto.png",
+          style = "width: 100%; height: auto; display: block;"
+        )
       )
-    ),
-    fluidRow(
-      tags$img(src = "ufrgs_logo.png", height = 107 * 0.75),
-      tags$img(src = "logos_hcpa_ibc.png", height = 107 *
-                 0.75),
-      tags$img(src = "logo_ime.png", height = 107 *
-                 0.75), 
-      tags$img(src = "pos_estatistica_logo.png", height = 107 *
-                 0.75),
-      tags$img(src = "ppg_genetica.png",  height = 107 *
-                 0.75)
-      
     ),
     br(),
     fluidRow(
@@ -31,7 +22,7 @@ aba_sobre <- tabItem(
         ),
         h4(str_c(
           "Esse Aplicativo foi desenvolvido pelo grupo de epidemiologia do Projeto Anomalias Congênitas e tem como objetivo
-                                                                                    mostrar a distribuição das Anomalias Congênitas por município de  residência da mãe do Estado. "
+           mostrar a distribuição das Anomalias Congênitas por município de  residência da mãe do Estado. "
         )),
         h4(
           "Fonte de dados: Sistema de Informação sobre Nascidos Vivos (SINASC), última atualização: 30/04/2026"
@@ -144,7 +135,7 @@ aba_sobre <- tabItem(
         width = 4,
         #height = 180,
         status = "primary",
-        "Contato: julia.cauduro.bg@gmail.com",
+        "Contato: julia.gehlen@ufrgs.br",
         footer_padding = F,
         closable =  FALSE
       )
