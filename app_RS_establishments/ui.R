@@ -1,9 +1,3 @@
- ## Pacote para monitorar o desempenho do aplicativo
-
-################################################
-
-#tags$style("@import url(https://use.fontawesome.com/releases/v5.7.2/css/all.css);")
-
 anos <- 2025:2010
 cids_values <- c("Cardiopatias congênitas",                                              
                  "Defeitos de parede abdominal",                                         
@@ -61,7 +55,6 @@ body <- dashboardBody(
     aba_mapa
   )
 ) 
-#ys.setlocale(locale="")
 
 shinyUI(dashboardPage(controlbar = rightsidebar, header = header, sidebar = sidebar, 
                           body = body))
