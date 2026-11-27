@@ -1,3 +1,5 @@
+############# Server Bancos Reativos #############
+
 banco_uf_aba_1 = reactive({
   banco_anomalias_aux = banco_anomalias %>%
     filter(cid_num %in% input$mapa_uf_cid, ANONASC %in% input$mapa_uf_ano) %>%
@@ -33,12 +35,6 @@ banco_uf_2_aba_1 = reactive({
 }) 
 
 
-
-
-
-
-
-### banco da serie temporal (ANONASC,n_nascimentos,n_anomalias,prevalencia,variavel)
 banco_uf_aba_1_serie = reactive({
   banco_anomalias_aux = banco_anomalias %>%
     filter(cid_num %in% input$mapa_uf_cid) %>%
@@ -88,8 +84,6 @@ banco_uf_aba_1_dots = reactive({
   
   banco
 }) 
-
-
 
 
 

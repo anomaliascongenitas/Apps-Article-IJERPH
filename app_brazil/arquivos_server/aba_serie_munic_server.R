@@ -1,3 +1,4 @@
+############# Server Série Municípios #############
 
 output$gerar_munic_serie <- renderUI({
   
@@ -29,39 +30,6 @@ output$gerar_munic_serie <- renderUI({
                  options = list(maxItems = 100, placeholder = 'Escolha a(s) Município(s)'),
                  selected = nomes_selecionados)
 })
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-
-# output$teste2 <- renderUI({
-#   cod_selecionadas = mapa_municipios2 %>%
-#     filter(str_c(SIGLAUF," - ",NM_MUNICIP) %in%  input$serie_munic | str_c(codigo_ibge," ",SIGLAUF," - ",NM_MUNICIP) %in% input$serie_munic)
-# 
-# 
-#   cod_selecionadas2 = cod_selecionadas$codigo_ibge
-# 
-#   h3("oi",cod_selecionadas$codigo_ibge)
-# })
 
 
 

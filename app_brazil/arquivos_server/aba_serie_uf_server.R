@@ -1,3 +1,5 @@
+############# Server Série UF #############
+
 output$input_quadradinhos_html_cidade1 <- renderUI({ 
   
   teste <- dataset_anomalia_analise_ano_filtro()  %>%
@@ -15,6 +17,7 @@ output$input_quadradinhos_html_cidade1 <- renderUI({
                  options = list(maxItems = 300, placeholder = 'Escolha as cidades'),
                  selected = teste2$NOMEMUN)
 })
+
 
 output$aba_serie_ufs <- renderPlotly({
   
@@ -44,14 +47,14 @@ output$aba_serie_ufs <- renderPlotly({
   
   banco$variavel = unlist(banco[,which(names(banco) == input$serie_uf_variavel)],use.names = F)
   
-   
+  
   ggplotly(
     ggplot(banco, aes(x = ANONASC , y = variavel, colour = UF)) +
       geom_line() +
       geom_point(size = 2
-      ,aes(text=sprintf("Ano nascimento: %s<br>UF: %s<br>Nº nascimentos com anomalia: %s<br>Nº nascimentos: %s <br>Prevalência ao nascimento: %s", 
-                                           ANONASC, UF,
-                                           n_anomalias,n_nascimentos,round(prevalencia,2)))
+                 ,aes(text=sprintf("Ano nascimento: %s<br>UF: %s<br>Nº nascimentos com anomalia: %s<br>Nº nascimentos: %s <br>Prevalência ao nascimento: %s", 
+                                   ANONASC, UF,
+                                   n_anomalias,n_nascimentos,round(prevalencia,2)))
       )+
       ylim(0,max(banco$variavel)*1.1)+
       labs(x = "", y = variavel_opcoes[which(variavel_opcoes2 == input$serie_uf_variavel)],color = "UFs")+

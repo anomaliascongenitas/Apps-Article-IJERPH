@@ -1,3 +1,9 @@
+############# Server Mapa Municípios #############
+
+
+# --------------------------------
+# Filtros
+# --------------------------------
 observeEvent(input$desmarcar_uf, {
   updateCheckboxGroupInput(session = session,
                            inputId = "mapa_munic_uf",choiceValues = op_ufs_munic2,choiceNames = op_ufs_munic,
@@ -10,9 +16,25 @@ observeEvent(input$marcar_uf, {
                            selected = op_ufs_munic2,inline = TRUE)
 })
 
+output$gerar_input_quadradinhos_munic <- renderUI({
+  banco = banco_munic_cid_ano() %>%
+    mutate(op_nomes = str_c(SIGLAUF , " - ",NOMEMUN))
+  
+  banco_selecionados = banco %>%
+    slice_max(n_nascimentos,n = 20,with_ties = FALSE)
+  
+  selectizeInput("quadradinhos_munic",
+                 label = "Escolha a(s) municípios(s)",
+                 choices = banco$op_nomes,
+                 multiple = T,
+                 options = list(maxItems = 300, placeholder = 'Escolha a(s) UF(s)'),
+                 selected = banco_selecionados$op_nomes)
+})
 
 
-
+# --------------------------------
+# Bancos utilizados
+# --------------------------------
 
 banco_munic_cid = reactive({
   banco_anomalias_aux = banco_anomalias %>%
@@ -47,7 +69,6 @@ banco_munic_cid = reactive({
 }) 
 
 
-
 banco_munic_cid_ano = reactive({
   banco = banco_munic_cid() %>%
     filter(ANONASC %in% input$mapa_munic_ano) %>%
@@ -67,19 +88,9 @@ banco_munic_cid_ano = reactive({
 }) 
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
+# --------------------------------
+# Caixas com resultados
+# --------------------------------
 
 output$box_populacao_munic <- renderValueBox({
   
@@ -112,28 +123,9 @@ output$box_prevalencia_munic <- renderValueBox({
 
 
 
-
-output$gerar_input_quadradinhos_munic <- renderUI({
-  banco = banco_munic_cid_ano() %>%
-    mutate(op_nomes = str_c(SIGLAUF , " - ",NOMEMUN))
-  
-  banco_selecionados = banco %>%
-    slice_max(n_nascimentos,n = 20,with_ties = FALSE)
-  
-  selectizeInput("quadradinhos_munic",
-                 label = "Escolha a(s) munic(s)",
-                 choices = banco$op_nomes,
-                 multiple = T,
-                 options = list(maxItems = 300, placeholder = 'Escolha a(s) UF(s)'),
-                 selected = banco_selecionados$op_nomes)
-})
-
-
-
-
-
-
-
+# --------------------------------
+# Mapa municípios
+# --------------------------------
 output$grafico_mapa_munic <- renderLeaflet({
   dataset <- banco_munic_cid_ano() 
   
@@ -183,6 +175,10 @@ output$grafico_mapa_munic <- renderLeaflet({
   
 })
 
+
+# --------------------------------
+# Gráfico de barras
+# --------------------------------
 output$grafico_barras_munic <- renderPlotly({
   aux <- banco_munic_cid_ano() 
   
@@ -204,7 +200,6 @@ output$grafico_barras_munic <- renderPlotly({
   
   plot_barras <- ggplot(aux, aes(y = NOMEMUN, x = variavel)) +
     geom_col(fill = "darkmagenta", alpha = 1) +
-    labs(y = "", title = variavel_opcoes[as.numeric(input$mapa_munic_variavel)]) +
     scale_y_discrete(limits = ordem,expand = expansion(add = c(0, 0.5))) +
     geom_vline( xintercept = media_brasil) +
     annotate(geom = "text", x =  max(1.35*media_brasil,max(aux$variavel)/3), y = 8, 
@@ -215,26 +210,32 @@ output$grafico_barras_munic <- renderPlotly({
           axis.ticks.length = unit(0, "mm"),
           axis.title = element_blank())
   
-  
-  ggplotly(plot_barras)
+
+  ggplotly(plot_barras) %>%
+    layout(
+      title = list(
+        text = variavel_opcoes[as.numeric(input$mapa_uf_variavel)],
+        x = 0.05,
+        xanchor = "left",
+        y = 0.98,
+        yanchor = "top",
+        font = list(size = 18)
+      ),
+      margin = list(
+        t = 45,
+        l = 120,
+        r = 30,
+        b = 50,
+        pad = 0
+      )
+    )
   
 })
 
 
-
-
-
-
-
-
-
-
-
-
-
-
-
-
+# --------------------------------
+# Gráfico Série
+# --------------------------------
 output$grafico_serie_munic <- renderPlotly({
   if(length(input$mapa_munic_cid) != 0 & length(input$mapa_munic_uf) != 0){
     
@@ -264,13 +265,9 @@ output$grafico_serie_munic <- renderPlotly({
 })
 
 
-
-
-
-
-
-
-
+# --------------------------------
+# Gráfico Violino
+# --------------------------------
 
 output$plot_dots_munic <- renderPlotly({
   if(length(input$mapa_munic_cid) != 0 & length(input$mapa_munic_uf) != 0){
@@ -302,13 +299,9 @@ output$plot_dots_munic <- renderPlotly({
 })
 
 
-
-
-
-
-
-
-
+# --------------------------------
+# Gráfico Heat Map
+# --------------------------------
 
 output$plot_quadradinhos_munic <- renderPlotly({
   if(length(input$mapa_munic_cid) != 0){
@@ -342,11 +335,9 @@ output$plot_quadradinhos_munic <- renderPlotly({
 })
 
 
-
-
-
-
-
+# --------------------------------
+# Tabelas
+# --------------------------------
 
 banco_tabela_munic_1 <- reactive({
   banco_anomalias_aux = banco_anomalias %>%
@@ -370,9 +361,6 @@ banco_tabela_munic_1 <- reactive({
   final = final[c(1:7,9:10,8),]
   final
 })
-
-
-
 
 
 output$downloadData_munic_1 <- downloadHandler(
@@ -402,14 +390,6 @@ output$tabela_munic_1 <- renderDataTable({
     )%>%
     formatCurrency(2:17,' ', digits = 3, interval = 3, mark = "", dec.mark = ",")
 })
-
-
-
-
-
-
-
-
 
 
 

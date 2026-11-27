@@ -1,3 +1,42 @@
+############# Server Mapa UF #############
+
+# --------------------------------
+# Caixas com resultados
+# --------------------------------
+
+output$box_populacao_uf <- renderValueBox({
+  
+  valueBox(
+    format(sum(banco_uf_aba_1()$n_nascimentos),big.mark = "."),
+    "Total nascidos vivos",
+    icon = icon("baby",lib = "font-awesome"),
+    color = "blue"
+  )
+})
+
+
+output$box_numero_casos_uf <- renderValueBox({
+  valueBox(
+    format(sum(banco_uf_aba_1()$n_anomalias),big.mark = "."),
+    "Total nascidos vivos com anomalias congenitas",
+    icon = icon("notes-medical",lib = "font-awesome"),
+    color = "red"
+  )
+})
+
+output$box_prevalencia_uf <- renderValueBox({
+  valueBox(
+    round(sum(banco_uf_aba_1()$n_anomalias)/sum(banco_uf_aba_1()$n_nascimentos)*10^4,3),
+    "Prevalência ao nascimento no Brasil por 10000",
+    icon = icon("notes-medical"),
+    color = "purple"
+  )
+})
+
+
+# --------------------------------
+# Mapa ufs
+# --------------------------------
 output$grafico_mapa_uf <- renderLeaflet({
   dataset <- banco_uf_2_aba_1() 
   
@@ -44,43 +83,9 @@ output$grafico_mapa_uf <- renderLeaflet({
 })
 
 
-
-
-
-
-output$box_populacao_uf <- renderValueBox({
-  
-  valueBox(
-    format(sum(banco_uf_aba_1()$n_nascimentos),big.mark = "."),
-    "Total nascidos vivos",
-    icon = icon("baby",lib = "font-awesome"),
-    color = "blue"
-  )
-})
-
-
-output$box_numero_casos_uf <- renderValueBox({
-  valueBox(
-    format(sum(banco_uf_aba_1()$n_anomalias),big.mark = "."),
-    "Total nascidos vivos com anomalias congenitas",
-    icon = icon("notes-medical",lib = "font-awesome"),
-    color = "red"
-  )
-})
-
-output$box_prevalencia_uf <- renderValueBox({
-  valueBox(
-    round(sum(banco_uf_aba_1()$n_anomalias)/sum(banco_uf_aba_1()$n_nascimentos)*10^4,3),
-    "Prevalência ao nascimento no Brasil por 10000",
-    icon = icon("notes-medical"),
-    color = "purple"
-  )
-})
-
-
-
-
-
+# --------------------------------
+# Gráfico de barras
+# --------------------------------
 output$grafico_barras_uf <- renderPlotly({
   aux <- banco_uf_2_aba_1()
   
@@ -96,7 +101,6 @@ output$grafico_barras_uf <- renderPlotly({
   
   plot_barras <- ggplot(aux, aes(y = UF, x = variavel)) +
     geom_col(fill = "darkmagenta", alpha = 1) +
-    labs(y = "", title = variavel_opcoes[as.numeric(input$mapa_uf_variavel)]) +
     #labs(x = "Municipio", y = "Gráfico das 20 cidades com maiores valores de Prevalencia por 10000") +
     scale_y_discrete(limits = ordem,expand = expansion(add = c(0, 0.5))) +
     geom_vline( xintercept = media_brasil) +
@@ -112,12 +116,31 @@ output$grafico_barras_uf <- renderPlotly({
           axis.ticks.length = unit(0, "mm"),
           axis.title = element_blank())
   
-  
-  ggplotly(plot_barras)
+  ggplotly(plot_barras) %>%
+    layout(
+      title = list(
+        text = variavel_opcoes[as.numeric(input$mapa_uf_variavel)],
+        x = 0.05,
+        xanchor = "left",
+        y = 0.98,
+        yanchor = "top",
+        font = list(size = 18)
+      ),
+      margin = list(
+        t = 45,
+        l = 120,
+        r = 30,
+        b = 50,
+        pad = 0
+      )
+    )
   
 })
 
 
+# --------------------------------
+# Gráfico Série
+# --------------------------------
 output$grafico_serie_uf <- renderPlotly({
   if(length(input$mapa_uf_cid) != 0){
     
@@ -131,7 +154,7 @@ output$grafico_serie_uf <- renderPlotly({
       geom_line(aes(x = ANONASC, y = variavel, group = 1), color = "darkmagenta", alpha = 1) +
       labs(x = "", y = "",
            title =  variavel_opcoes[as.numeric(input$mapa_uf_variavel)]) +
-      ylim(0, max(aux$variavel)*1.2)+
+      ylim(0.05, max(aux$variavel)*1.2)+
       theme(axis.text.x = element_text(angle=45,size=9, vjust = 0.5))
     ggplotly(plotar)
     
@@ -140,12 +163,9 @@ output$grafico_serie_uf <- renderPlotly({
 })
 
 
-
-
-
-
-
-
+# --------------------------------
+# Gráfico Violino
+# --------------------------------
 
 output$plot_dots_uf <- renderPlotly({
   if(length(input$mapa_uf_cid) != 0){
@@ -188,21 +208,9 @@ output$gerar_limite_dots_cid_uf <- renderUI({
   }
 })
 
-
-
-
-output$teste <- renderUI({
-  ufs_selecionadas = siglas_ufs$SIGLAUF[which( op_ufs %in%  input$input_quadradinhos_uf )]
-  h2(paste(ufs_selecionadas,collapse = " "))
-})
-
-
-
-
-
-
-
-
+# --------------------------------
+# Gráfico Heat Map
+# --------------------------------
 
 output$plot_quadradinhos_uf <- renderPlotly({
   if(length(input$mapa_uf_cid) != 0){
@@ -238,9 +246,9 @@ output$plot_quadradinhos_uf <- renderPlotly({
 
 
 
-
-
-
+# --------------------------------
+# Tabelas
+# --------------------------------
 
 output$downloadData_uf_1 <- downloadHandler(
   filename = function() {
