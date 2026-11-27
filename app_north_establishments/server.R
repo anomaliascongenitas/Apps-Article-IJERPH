@@ -1,7 +1,9 @@
 
 server <- function(input, output,session) {
   
-  ############## ABA MAPA ##############
+  # --------------------------------
+  # Mapa e Informações por Hospital
+  # --------------------------------
   aux5_pop <- reactiveVal(NULL)
   
   output$map <- renderLeaflet({
@@ -370,15 +372,59 @@ server <- function(input, output,session) {
     df <- fortify(x) %>%
       filter(Index %in% 2010:2029)
     
-    highchart(type = "stock") %>% 
-      hc_title(text = "Previsão para os anos de 2026 até 2029 do número de nascimentos com as ACs selecionadas",
-               style = list(fontSize = "18px", fontWeight = "bold"))  %>%
-      hc_add_series(df, "line", hcaes(x = Index, Data), name = "Observado", color = "blue") %>% 
-      hc_add_series(df, "scatter", hcaes(x = Index, Data), name = "Observado", color = "blue") %>% 
-      hc_add_series(df, "arearange", hcaes(Index, low = round(`Lo 95`, 3), high = round(`Hi 95`, 3)), name = "Intervalo de 95% da predição", color = "cyan", alpha = 0.25) %>%
-      hc_add_series(df, "arearange", hcaes(Index, low = round(`Lo 80`, 3), high = round(`Hi 80`, 3)), name = "Intervalo de 80% da predição", color = "blue", alpha = 0.25) %>%
-      hc_add_series(df, "line", hcaes(Index, round(`Point Forecast`, 3)), name = "Previsão", color = "black") %>% 
-      hc_xAxis(labels = list(format = '{value:%f}'))
+    
+    highchart() %>% 
+      hc_title(
+        text = "Previsão para os anos de 2026 até 2029 do número de nascimentos com as ACs selecionadas:",
+        style = list(fontSize = "18px", fontWeight = "bold")
+      ) %>%
+      
+      hc_add_series(
+        df, "line",
+        hcaes(x = Index, y = Data),
+        name = "Observado",
+        color = "blue"
+      ) %>%
+      
+      hc_add_series(
+        df, "scatter",
+        hcaes(x = Index, y = Data),
+        name = "Observado",
+        color = "blue"
+      ) %>%
+      
+      hc_add_series(
+        df, "arearange",
+        hcaes(x = Index, low = round(`Lo 95`, 3),
+              high = round(`Hi 95`, 3)),
+        name = "Intervalo de 95% da predição",
+        color = "cyan",
+        alpha = 0.25
+      ) %>%
+      
+      hc_add_series(
+        df, "arearange",
+        hcaes(x = Index, low = round(`Lo 80`, 3),
+              high = round(`Hi 80`, 3)),
+        name = "Intervalo de 80% da predição",
+        color = "blue",
+        alpha = 0.25
+      ) %>%
+      
+      hc_add_series(
+        df, "line",
+        hcaes(x = Index, y = round(`Point Forecast`, 3)),
+        name = "Previsão",
+        color = "black"
+      ) %>%
+      
+      hc_xAxis(
+        type = "linear",
+        title = list(text = "Ano"),
+        labels = list(format = "{value}"),
+        tickInterval = 1
+      )
+    
   })
   
   observeEvent(input$eixoyauto, ({
@@ -1085,7 +1131,9 @@ server <- function(input, output,session) {
       hc_legend(enabled = FALSE)
   })
   
-  ############ DESCRITIVAS #############
+  # --------------------------------
+  # Comparações Hospitais
+  # --------------------------------
   
   anom_hosp$UF = substr(anom_hosp$CODMUNNASC, 1, 2)
   
@@ -1325,15 +1373,9 @@ server <- function(input, output,session) {
       )
     
     
-    if(input$eixoyauto){
+    
       hc <- hc %>% hc_yAxis(title = list(text = variavel[as.numeric(input$variavel)])) %>%
         hc_xAxis(title = list(text = "Ano"))
-      
-    } else {
-      hc <- hc %>% hc_yAxis(title = list(text = variavel[as.numeric(input$variavel)]),
-                            min=input$eixoy[1],max = input$eixoy[2]) %>%
-        hc_xAxis(title = list(text = "Ano"))
-    }
     
     hc
     
@@ -1407,115 +1449,9 @@ server <- function(input, output,session) {
   })
   
   
-############### TABELAS #####################
-  dados_tabela_processados <- reactive({
-    selecao <- input$checkbox_cid_mapa
-    req(length(selecao) > 0)
-    cids_selecionadas <- paste0("cid_", selecao)
-    
-    aux <- anom_hosp %>%
-      filter(ANONASC %in% input$ano_grafico_mapa) %>% 
-      group_by(codestab, nome) %>%
-      summarise(across(all_of(cids_selecionadas), sum, na.rm = TRUE), .groups = "drop")
-    
-    aux2 <- nasc_hosp %>%
-      filter(ANONASC %in% input$ano_grafico_mapa) %>%
-      group_by(CODESTAB) %>%
-      summarise(n_nascimentos = sum(n_nascimentos, na.rm = TRUE), .groups = "drop")
-    
-    resultado <- aux %>%
-      left_join(aux2, by = c("codestab" = "CODESTAB")) %>%
-      select(codestab, nome, n_nascimentos, all_of(cids_selecionadas)) %>%
-      mutate(across(all_of(cids_selecionadas), 
-                    ~ paste0(round(. / n_nascimentos * 10000, 2), " (", ., ")")))
-    
-    indices <- as.numeric(selecao)
-    nomes_amigaveis <- cids_nomes[indices]
-    
-    colnames(resultado) <- c("CNE", "Nome do Hospital", "Total Nascimentos", 
-                             paste0(nomes_amigaveis, " Prevalência (nº)"))
-    
-    return(resultado)
-  })
-  
-  
-  output$tabela1 <- renderDataTable({
-    datatable(dados_tabela_processados(), 
-              rownames = FALSE, 
-              options = list(scrollX = TRUE, rowCallback = JS(rowCallback)))
-  })
-  
-  
-  output$download_tabela1 <- downloadHandler(
-    filename = function() {
-      paste("banco_hospital_filtrado_", Sys.Date(), ".csv", sep = "")
-    },
-    content = function(file) {
-      write.csv(dados_tabela_processados(), file, row.names = FALSE, fileEncoding = "latin1")
-    }
-  )
-  
-  dados_tabela2_processados <- reactive({
-    req(input$hosp_selec, input$ano_hospitais, input$checkbox_cid)
-    
-    selecao_cids <- paste0("cid_", input$checkbox_cid)
-    
-    aux <- anom_hosp %>%
-      filter(nome %in% input$hosp_selec,
-             ANONASC %in% input$ano_hospitais) %>%
-      select(codestab, nome, all_of(selecao_cids))
-    
-    if(length(selecao_cids) > 1) {
-      aux$houve_anomalia <- apply(aux[, selecao_cids, drop = FALSE], 1, any)
-    } else {
-      aux$houve_anomalia <- as.numeric(aux[[selecao_cids]])
-    }
-    
-    aux_anom_agregado <- aux %>%
-      group_by(codestab, nome) %>%
-      summarise(total_anomalias = sum(houve_anomalia, na.rm = TRUE), .groups = "drop")
-    
-    aux_nasc_agregado <- nasc_hosp %>%
-      filter(ANONASC %in% input$ano_hospitais) %>%
-      group_by(CODESTAB) %>%
-      summarise(total_nascimentos = sum(n_nascimentos, na.rm = TRUE), .groups = "drop")
-    
-    
-    resultado <- aux_anom_agregado %>%
-      left_join(aux_nasc_agregado, by = c("codestab" = "CODESTAB")) %>%
-      transmute(
-        CNE = codestab,
-        `Nome Hospital` = nome,
-        `Total nascimentos` = total_nascimentos,
-        `N° nascimentos com anomalias` = total_anomalias,
-        `Prevalência 10000 nascimentos` = round((total_anomalias / total_nascimentos) * 10000, 2)
-      )
-    
-    return(resultado)
-  })
-  
-  output$tabela2 <- renderDataTable({
-    datatable(dados_tabela2_processados(), 
-              rownames = FALSE,
-              options = list(
-                scrollX = TRUE,
-                pageLength = 10,
-                rowCallback = JS(rowCallback)
-              ))
-  })
-  
-  output$download_tabela2 <- downloadHandler(
-    filename = function() {
-      paste("banco_hosp_ac_", Sys.Date(), ".csv", sep = "")
-    },
-    content = function(file) {
-      write.csv(dados_tabela2_processados(), file, row.names = FALSE, fileEncoding = "latin1")
-    }
-  )
-  
- 
-  
-  ################ ABA COMPARAÇÃO ANOMALIAS #################
+  # --------------------------------
+  # Comparação Anomalias
+  # --------------------------------
   
   # cardiopatias
   output$barras_cc_top10 <- renderHighchart({
@@ -2189,5 +2125,114 @@ server <- function(input, output,session) {
         ))
       )
   })
+  
+  # --------------------------------
+  # Tabelas e Download
+  # --------------------------------
+  dados_tabela_processados <- reactive({
+    selecao <- input$checkbox_cid_mapa
+    req(length(selecao) > 0)
+    cids_selecionadas <- paste0("cid_", selecao)
+    
+    aux <- anom_hosp %>%
+      filter(ANONASC %in% input$ano_grafico_mapa) %>% 
+      group_by(codestab, nome) %>%
+      summarise(across(all_of(cids_selecionadas), sum, na.rm = TRUE), .groups = "drop")
+    
+    aux2 <- nasc_hosp %>%
+      filter(ANONASC %in% input$ano_grafico_mapa) %>%
+      group_by(CODESTAB) %>%
+      summarise(n_nascimentos = sum(n_nascimentos, na.rm = TRUE), .groups = "drop")
+    
+    resultado <- aux %>%
+      left_join(aux2, by = c("codestab" = "CODESTAB")) %>%
+      select(codestab, nome, n_nascimentos, all_of(cids_selecionadas)) %>%
+      mutate(across(all_of(cids_selecionadas), 
+                    ~ paste0(round(. / n_nascimentos * 10000, 2), " (", ., ")")))
+    
+    indices <- as.numeric(selecao)
+    nomes_amigaveis <- cids_nomes[indices]
+    
+    colnames(resultado) <- c("CNE", "Nome do Hospital", "Total Nascimentos", 
+                             paste0(nomes_amigaveis, " Prevalência (nº)"))
+    
+    return(resultado)
+  })
+  
+  
+  output$tabela1 <- renderDataTable({
+    datatable(dados_tabela_processados(), 
+              rownames = FALSE, 
+              options = list(scrollX = TRUE, rowCallback = JS(rowCallback)))
+  })
+  
+  
+  output$download_tabela1 <- downloadHandler(
+    filename = function() {
+      paste("banco_hospital_filtrado_", Sys.Date(), ".csv", sep = "")
+    },
+    content = function(file) {
+      write.csv(dados_tabela_processados(), file, row.names = FALSE, fileEncoding = "latin1")
+    }
+  )
+  
+  dados_tabela2_processados <- reactive({
+    req(input$hosp_selec, input$ano_hospitais, input$checkbox_cid)
+    
+    selecao_cids <- paste0("cid_", input$checkbox_cid)
+    
+    aux <- anom_hosp %>%
+      filter(nome %in% input$hosp_selec,
+             ANONASC %in% input$ano_hospitais) %>%
+      select(codestab, nome, all_of(selecao_cids))
+    
+    if(length(selecao_cids) > 1) {
+      aux$houve_anomalia <- apply(aux[, selecao_cids, drop = FALSE], 1, any)
+    } else {
+      aux$houve_anomalia <- as.numeric(aux[[selecao_cids]])
+    }
+    
+    aux_anom_agregado <- aux %>%
+      group_by(codestab, nome) %>%
+      summarise(total_anomalias = sum(houve_anomalia, na.rm = TRUE), .groups = "drop")
+    
+    aux_nasc_agregado <- nasc_hosp %>%
+      filter(ANONASC %in% input$ano_hospitais) %>%
+      group_by(CODESTAB) %>%
+      summarise(total_nascimentos = sum(n_nascimentos, na.rm = TRUE), .groups = "drop")
+    
+    
+    resultado <- aux_anom_agregado %>%
+      left_join(aux_nasc_agregado, by = c("codestab" = "CODESTAB")) %>%
+      transmute(
+        CNE = codestab,
+        `Nome Hospital` = nome,
+        `Total nascimentos` = total_nascimentos,
+        `N° nascimentos com anomalias` = total_anomalias,
+        `Prevalência 10000 nascimentos` = round((total_anomalias / total_nascimentos) * 10000, 2)
+      )
+    
+    return(resultado)
+  })
+  
+  output$tabela2 <- renderDataTable({
+    datatable(dados_tabela2_processados(), 
+              rownames = FALSE,
+              options = list(
+                scrollX = TRUE,
+                pageLength = 10,
+                rowCallback = JS(rowCallback)
+              ))
+  })
+  
+  output$download_tabela2 <- downloadHandler(
+    filename = function() {
+      paste("banco_hosp_ac_", Sys.Date(), ".csv", sep = "")
+    },
+    content = function(file) {
+      write.csv(dados_tabela2_processados(), file, row.names = FALSE, fileEncoding = "latin1")
+    }
+  )
+  
   
 }
