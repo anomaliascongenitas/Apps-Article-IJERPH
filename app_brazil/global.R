@@ -15,6 +15,7 @@ library(kableExtra)
 library(viridis)
 library(ggbeeswarm)
 library(rmapshaper)
+library(highcharter)
 library(shinyjs)
 
 options(scipen=99)
