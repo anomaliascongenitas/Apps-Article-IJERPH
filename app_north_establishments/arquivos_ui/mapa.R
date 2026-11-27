@@ -1,26 +1,16 @@
-library(shiny)
+############# Aba Mapa e Informações Hospitais #############
 
 aba_mapa <- tabItem(
   "aba_mapa",
   fluidPage(
     fluidRow(
-      tags$img(src = "logo_projeto_anomalias_git.png", height = 107 * 0.75),
-      tags$img(
-        src = "logo_parceiros_projeto.png",
-        height = 107 * 0.75,
-        width = 1275 * .75
+      column(
+        width = 12,
+        tags$img(
+          src = "todos_logos_projeto.png",
+          style = "width: 100%; height: auto; display: block;"
+        )
       )
-    ),
-    fluidRow(
-      tags$img(src = "ufrgs_logo.png", height = 107 * 0.75),
-      tags$img(src = "logos_hcpa_ibc.png", height = 107 *
-                 0.75),
-      tags$img(src = "logo_ime.png", height = 107 *
-                 0.75),
-      tags$img(src = "pos_estatistica_logo.png", height = 107 *
-                 0.75),
-      tags$img(src = "ppg_genetica.png", height = 107 *
-                 0.75)
     ),
     br(),
     fluidRow(

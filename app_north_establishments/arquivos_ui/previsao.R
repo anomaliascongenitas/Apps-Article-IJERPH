@@ -1,24 +1,16 @@
+############# Aba Comparação Anomalias #############
+
 aba_previsao <- tabItem(
   "aba_previsao",
   fluidPage(
     fluidRow(
-      tags$img(src = "logo_projeto_anomalias_git.png", height = 107 * 0.75),
-      tags$img(
-        src = "logo_parceiros_projeto.png",
-        height = 107 * 0.75,
-        width = 1275 * .75
+      column(
+        width = 12,
+        tags$img(
+          src = "todos_logos_projeto.png",
+          style = "width: 100%; height: auto; display: block;"
+        )
       )
-    ),
-    fluidRow(
-      tags$img(src = "ufrgs_logo.png", height = 107 * 0.75),
-      tags$img(src = "logos_hcpa_ibc.png", height = 107 *
-                 0.75),
-      tags$img(src = "logo_ime.png", height = 107 *
-                 0.75),
-      tags$img(src = "pos_estatistica_logo.png", height = 107 *
-                 0.75),
-      tags$img(src = "ppg_genetica.png", height = 107 *
-                 0.75)
     ),
     titlePanel(
       "Comparação dos hospitais pelos grupos de anomalias."
@@ -126,20 +118,6 @@ aba_previsao <- tabItem(
         highchartOutput("barras_down_top10"),
         collapsible = TRUE
       )
-    ),
-    fluidRow(column(
-      width = 6,
-      tags$img(
-        src = "pos_estatistica_logo.png",
-        height = 100,
-        width = 220
-      ),
-      tags$img(
-        src = "ppg_genetica.png",
-        height = 100,
-        width = 124
-      )
-    )
     )
   )
 )

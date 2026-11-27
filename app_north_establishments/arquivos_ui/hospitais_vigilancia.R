@@ -1,25 +1,17 @@
+############# Aba Comparação Hospitais #############
+
 aba_hospitais <- tabItem(
   "aba_hospitais",
   fluidPage(
     shinyjs::useShinyjs(),
     fluidRow(
-      tags$img(src = "logo_projeto_anomalias_git.png", height = 107 * 0.75),
-      tags$img(
-        src = "logo_parceiros_projeto.png",
-        height = 107 * 0.75,
-        width = 1275 * .75
+      column(
+        width = 12,
+        tags$img(
+          src = "todos_logos_projeto.png",
+          style = "width: 100%; height: auto; display: block;"
+        )
       )
-    ),
-    fluidRow(
-      tags$img(src = "ufrgs_logo.png", height = 107 * 0.75),
-      tags$img(src = "logos_hcpa_ibc.png", height = 107 *
-                 0.75),
-      tags$img(src = "logo_ime.png", height = 107 *
-                 0.75),
-      tags$img(src = "pos_estatistica_logo.png", height = 107 *
-                 0.75),
-      tags$img(src = "ppg_genetica.png", height = 107 *
-                 0.75)
     ),
     titlePanel(
       "Estatísticas descritivas dos hospitais com mais de 10 mil nascimentos."
@@ -106,8 +98,6 @@ aba_hospitais <- tabItem(
         selectInput('hosp_selec', 'Selecione o(s) Hospital(is)', unique(anom_hosp$nome), multiple=TRUE, selectize=TRUE,selected = unique(anom_hosp$nome)[1]),
         #background = "blue",
         width = 12,
-        checkboxInput(inputId = "eixoyauto",label= "ajustar eixo y automaticamente",value = TRUE),
-        sliderInput(inputId = "eixoy",label="Eixo y",value = c(0,50),min=0,max=5000,step = 0.01),
 
         highchartOutput(outputId = "serie_hosp_selec",height = 700),
         collapsible = TRUE
